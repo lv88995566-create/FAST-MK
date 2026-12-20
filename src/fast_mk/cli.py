@@ -8,7 +8,9 @@ import json
 from pathlib import Path
 import threading
 
+from fast_mk.adapters.gdrive_cli import GDriveCLIAdapter
 from fast_mk.adapters.local_fs import LocalFolderAdapter
+from fast_mk.audit import format_audit_report
 from fast_mk.config import EmbedderConfig, FastMKConfig
 from fast_mk.pipeline import FastMKPipeline, ProcessingResult
 
@@ -84,12 +86,31 @@ def _build_parser() -> argparse.ArgumentParser:
     stats_p = sub.add_parser("stats", help="查看目前索引統計")
     stats_p.add_argument("--json", action="store_true", dest="as_json", help="輸出 JSON 格式")
 
+    gdrive_audit_p = sub.add_parser(
+        "gdrive-audit",
+        help="透過 gdrive readonly 對 Google Drive 進行唯讀重複檔案與資料夾健檢（絕不刪除或修改）",
+    )
+    gdrive_audit_p.add_argument("--folder", help="指定 Google Drive 資料夾 ID（省略則掃描全雲端清單）")
+    gdrive_audit_p.add_argument("--max", type=int, default=2000, dest="max_items", help="最多掃描筆數（預設 2000）")
+    gdrive_audit_p.add_argument("--top", type=int, default=15, help="報表顯示前 N 組重複項目（預設 15）")
+    gdrive_audit_p.add_argument("--json", action="store_true", dest="as_json", help="輸出 JSON 格式")
+
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "gdrive-audit":
+        adapter = GDriveCLIAdapter(folder_id=args.folder, max_items=args.max_items)
+        report = adapter.audit()
+        if args.as_json:
+            print(json.dumps(report.to_dict(top_n=args.top), ensure_ascii=False, indent=2))
+        else:
+            print(format_audit_report(report, top_n=args.top))
+        return 0
+
     cfg = _build_config(args)
 
     with FastMKPipeline(config=cfg) as pipeline:

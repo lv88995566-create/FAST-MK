@@ -16,7 +16,8 @@
   - `hashing`：零依賴輕量離線模式，免下載大模型即可快速跑測試與流程驗證。
 - **可擴充事件來源（DriveAdapter）**：
   - `LocalFolderAdapter`：本機資料夾掃描與即時監控（安裝 `watchdog` 時自動啟用系統事件，未安裝時自動退回輕量輪詢）。
-  - `GoogleDriveAdapter`：預留 Google Drive v3 掃描、Changes API 增量輪詢、Google Docs 匯出、移動歸檔與 Webhook Header 解析介面。
+  - `GDriveCLIAdapter`：直接串接已登入的 `gdrive` CLI，**嚴格限定唯讀**（僅呼叫 `gdrive readonly`，不刪除也不搬移檔案），提供重複檔案與資料夾健檢。
+  - `GoogleDriveAdapter`：預留 Google Drive API v3 掃描、Changes API 增量輪詢、Google Docs 匯出、移動歸檔與 Webhook Header 解析介面。
 
 ---
 
@@ -76,6 +77,16 @@ fast-mk -c config.toml archive --archive-dir ./archived --apply
 
 ```bash
 fast-mk -c config.toml watch ./my_docs
+```
+
+### 6. Google Drive 唯讀健檢（絕不刪除或修改檔案）
+
+```bash
+# 抽樣檢視全雲端前 2,000 筆重複檔案與重複資料夾
+fast-mk gdrive-audit --max 2000
+
+# 或針對特定資料夾 ID 輸出 JSON 健檢報告
+fast-mk gdrive-audit --folder YOUR_FOLDER_ID --json
 ```
 
 ---
