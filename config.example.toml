@@ -1,0 +1,36 @@
+# FAST-MK 範例設定檔（支援 .toml / .json / .yaml）
+# 複製為 config.toml 後依需求修改
+
+db_path = ".fast_mk/index.db"
+chunk_size = 500
+chunk_overlap = 80
+near_duplicate_threshold = 0.92
+archive_threshold = 0.55
+auto_archive_enabled = false
+archive_base_dir = "./archived"
+
+[embedder]
+# provider 可選:
+# - "local": Python 本機直接跑 Qwen3-Embedding-0.6B / BGE-M3（需安裝 fast-mk[local]）
+# - "api": 呼叫 Ollama 或任何 OpenAI 相容 Embedding API
+# - "hashing": 零依賴輕量離線模式（適合快速測試或無模型環境）
+provider = "local"
+
+# 當 provider = "local" 時，支援別名或完整 Hugging Face ID：
+# - "qwen3"  -> "Qwen/Qwen3-Embedding-0.6B"（推薦，繁中佳、Apache 2.0）
+# - "bge-m3" -> "BAAI/bge-m3"（MIT、支援多語混合檢索）
+model = "qwen3"
+
+# 選填：指定向量維度（Qwen3-Embedding 支援 MRL 縮維，例如 512 / 1024）
+# dimensions = 1024
+
+# 當 provider = "api" 時設定：
+# api_base_url = "http://localhost:11434/v1"
+# api_key = ""
+
+[categories]
+# 自動歸檔分類定義：資料夾名稱 = 該分類的語意描述與常見關鍵字
+"財務與發票" = "發票、報帳、收據、預算表、會計、對帳單、薪資與款項明細"
+"會議紀錄" = "會議紀錄、週會、議程、待辦事項、討論重點、決議與專案進度追蹤"
+"技術文件" = "系統架構、API 規格、程式設計、部署指南、除錯報告、資料庫設計"
+"合約與法務" = "合約書、保密協議 NDA、授權條款、服務協議、法律聲明、報價單"

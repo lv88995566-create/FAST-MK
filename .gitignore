@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# FAST-MK local runtime files
+.fast_mk/
+*.db
+*.sqlite
+*.sqlite3
+config.toml
+config.yaml
+config.json
+credentials.json
+token.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fast-mk"
+version = "0.1.0"
+description = "雲端硬碟事件處理庫 — 支援檔案查重、語意搜尋（RAG）與自動歸檔，整合 Qwen3-Embedding / BGE-M3 與可擴充雲端硬碟適配器"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "lv88995566-create" }]
+keywords = ["drive", "events", "rag", "embedding", "deduplication", "semantic-search", "qwen3-embedding", "bge-m3"]
+dependencies = []
+
+[project.optional-dependencies]
+local = [
+    "sentence-transformers>=3.0.0",
+    "numpy>=1.26.0",
+]
+watch = [
+    "watchdog>=4.0.0",
+]
+docs = [
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+]
+yaml = [
+    "pyyaml>=6.0.0",
+]
+gdrive = [
+    "google-api-python-client>=2.100.0",
+    "google-auth>=2.29.0",
+    "google-auth-oauthlib>=1.2.0",
+]
+all = [
+    "fast-mk[local,watch,docs,yaml,gdrive]",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+fast-mk = "fast_mk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
